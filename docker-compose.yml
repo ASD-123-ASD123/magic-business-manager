@@ -1,0 +1,58 @@
+# MAGIC Business Manager — تشغيل كامل على سيرفر محلي أو سحابي
+#   cp .env.example .env   (وغيّر كلمات المرور والأسرار)
+#   docker compose up -d --build
+#   docker compose exec api pnpm exec tsx scripts/create-tenant.ts --code mycompany --name "شركتي" --password "StrongPass123"
+# ثم افتح http://localhost:8080
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-magic}
+      POSTGRES_USER: ${POSTGRES_USER:-magic_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    # متاح للجهاز المحلي فقط (للنسخ الاحتياطي والصيانة)، وليس للشبكة
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://magic_app:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-magic}?schema=public
+      MIGRATION_DATABASE_URL: postgresql://${POSTGRES_USER:-magic_owner}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-magic}?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-900}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      TRUST_PROXY: "true"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db_data:

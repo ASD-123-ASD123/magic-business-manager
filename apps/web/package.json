@@ -1,0 +1,38 @@
+{
+  "name": "@magic/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MAGIC Business Manager — الواجهة (React + Ant Design RTL)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@fontsource/cairo": "^5.3.1",
+    "@magic/shared": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
+    "antd": "^6.7.3",
+    "dayjs": "^1.11.23",
+    "i18next": "^27.2.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  }
+}

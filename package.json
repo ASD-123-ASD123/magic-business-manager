@@ -1,0 +1,23 @@
+{
+  "name": "magic-business-manager",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MAGIC Business Manager — نظام متكامل لإدارة الشركات والمحلات والمخازن",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:api": "pnpm --filter @magic/api run dev",
+    "dev:web": "pnpm --filter @magic/web run dev"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3"
+  }
+}

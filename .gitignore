@@ -4,3 +4,16 @@
 *.ptx
 *.cubin
 *.fatbin
+
+# --- Node / MAGIC Business Manager ---
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vite/

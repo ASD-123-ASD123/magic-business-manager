@@ -16,7 +16,13 @@ export interface AuditEntry {
 }
 
 /** حقول لا تُسجَّل أبدًا في سجل التدقيق. */
-const SECRET_KEYS = new Set(['passwordHash', 'password', 'refreshTokenHash', 'newPassword', 'currentPassword']);
+const SECRET_KEYS = new Set([
+  'passwordHash',
+  'password',
+  'refreshTokenHash',
+  'newPassword',
+  'currentPassword',
+]);
 
 function scrub(value: unknown): Prisma.InputJsonValue | undefined {
   if (value === undefined || value === null) return undefined;

@@ -76,7 +76,12 @@ export class RolesService {
         include: roleInclude,
       });
       const dto = toDto(role);
-      await this.audit.log(tx, { action: 'roles.create', entityType: 'role', entityId: role.id, after: dto });
+      await this.audit.log(tx, {
+        action: 'roles.create',
+        entityType: 'role',
+        entityId: role.id,
+        after: dto,
+      });
       return dto;
     });
   }
@@ -91,7 +96,9 @@ export class RolesService {
       if (input.permissions) {
         const next = new Set<string>(input.permissions);
         const prev = new Set<string>(before.permissions);
-        const changed = [...next].filter((p) => !prev.has(p)).concat([...prev].filter((p) => !next.has(p)));
+        const changed = [...next]
+          .filter((p) => !prev.has(p))
+          .concat([...prev].filter((p) => !next.has(p)));
         this.assertCanGrant(actor, changed);
       }
       if (input.name && input.name !== current.name) {
@@ -116,7 +123,13 @@ export class RolesService {
         });
       }
       const after = toDto(await tx.role.findUniqueOrThrow({ where: { id }, include: roleInclude }));
-      await this.audit.log(tx, { action: 'roles.update', entityType: 'role', entityId: id, before, after });
+      await this.audit.log(tx, {
+        action: 'roles.update',
+        entityType: 'role',
+        entityId: id,
+        before,
+        after,
+      });
       return after;
     });
   }
@@ -128,7 +141,12 @@ export class RolesService {
       if (current.isSystem) throw Errors.forbidden('لا يمكن حذف دور المالك');
       if (current._count.users > 0) throw Errors.conflict('لا يمكن حذف دور مُسند لمستخدمين');
       await tx.role.delete({ where: { id } });
-      await this.audit.log(tx, { action: 'roles.delete', entityType: 'role', entityId: id, before: toDto(current) });
+      await this.audit.log(tx, {
+        action: 'roles.delete',
+        entityType: 'role',
+        entityId: id,
+        before: toDto(current),
+      });
     });
   }
 

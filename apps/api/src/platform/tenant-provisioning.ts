@@ -1,5 +1,11 @@
 import { PrismaClient, type TenantStatus } from '@prisma/client';
-import { DEFAULTS, OWNER_ROLE_NAME, tenantCodeSchema, usernameSchema, passwordSchema } from '@magic/shared';
+import {
+  DEFAULTS,
+  OWNER_ROLE_NAME,
+  tenantCodeSchema,
+  usernameSchema,
+  passwordSchema,
+} from '@magic/shared';
 import { hashPassword } from '../auth/auth.service';
 
 /**

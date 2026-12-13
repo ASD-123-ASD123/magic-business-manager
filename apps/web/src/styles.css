@@ -1,0 +1,50 @@
+html,
+body,
+#root,
+.ant-app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    'Cairo',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Tahoma,
+    sans-serif;
+  background: #f7f5ef;
+  -webkit-font-smoothing: antialiased;
+}
+
+.magic-login-bg {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(201, 162, 39, 0.22), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(201, 162, 39, 0.14), transparent 60%), #0b0b0b;
+}
+
+.magic-gold-line {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c9a227, #e6c65c, #c9a227, transparent);
+}
+
+.magic-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.magic-page-header h2 {
+  margin: 0;
+}

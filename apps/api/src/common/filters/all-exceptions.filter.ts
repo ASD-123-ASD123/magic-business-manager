@@ -29,7 +29,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   private toBody(e: unknown): ApiErrorDto {
     if (e instanceof ThrottlerException) {
-      return { statusCode: 429, code: 'TOO_MANY_REQUESTS', message: 'طلبات كثيرة. انتظر قليلًا ثم حاول' };
+      return {
+        statusCode: 429,
+        code: 'TOO_MANY_REQUESTS',
+        message: 'طلبات كثيرة. انتظر قليلًا ثم حاول',
+      };
     }
     if (e instanceof HttpException) {
       const r = e.getResponse();

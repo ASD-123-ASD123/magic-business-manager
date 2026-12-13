@@ -51,12 +51,20 @@ export class AppModule {
       imports: [
         CoreModule.forRoot(env),
         ThrottlerModule.forRoot({
-          throttlers: [{ name: 'default', ttl: 60_000, limit: env.NODE_ENV === 'test' ? 10_000 : 300 }],
+          throttlers: [
+            { name: 'default', ttl: 60_000, limit: env.NODE_ENV === 'test' ? 10_000 : 300 },
+          ],
         }),
         BranchesModule,
         CompanyModule,
       ],
-      controllers: [HealthController, AuthController, UsersController, RolesController, AuditController],
+      controllers: [
+        HealthController,
+        AuthController,
+        UsersController,
+        RolesController,
+        AuditController,
+      ],
       providers: [
         UsersService,
         RolesService,

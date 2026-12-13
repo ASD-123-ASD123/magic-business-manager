@@ -20,7 +20,9 @@ async function main() {
     },
   });
   if (!values.code || !values.name || !values.password) {
-    console.error('Usage: tenant:create --code <code> --name <name> --password <password> [--owner admin]');
+    console.error(
+      'Usage: tenant:create --code <code> --name <name> --password <password> [--owner admin]',
+    );
     process.exit(1);
   }
   const url = process.env.MIGRATION_DATABASE_URL;

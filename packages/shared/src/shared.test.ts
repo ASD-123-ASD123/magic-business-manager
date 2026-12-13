@@ -17,7 +17,9 @@ describe('permissions catalog', () => {
   it('rejects unknown permission codes', () => {
     expect(isPermissionCode('users.view')).toBe(true);
     expect(isPermissionCode('users.destroy_everything')).toBe(false);
-    expect(createRoleSchema.safeParse({ name: 'x', permissions: ['nope.nope'] }).success).toBe(false);
+    expect(createRoleSchema.safeParse({ name: 'x', permissions: ['nope.nope'] }).success).toBe(
+      false,
+    );
   });
 });
 

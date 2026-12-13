@@ -89,7 +89,10 @@ export class AuthService implements OnModuleInit {
 
       if (user.lockedUntil && user.lockedUntil > now) {
         // نكشف القفل فقط لمن يعرف كلمة المرور الصحيحة
-        return { ok: false, error: passwordOk ? Errors.accountLocked() : Errors.invalidCredentials() };
+        return {
+          ok: false,
+          error: passwordOk ? Errors.accountLocked() : Errors.invalidCredentials(),
+        };
       }
 
       if (!passwordOk || !user.isActive) {
@@ -99,7 +102,9 @@ export class AuthService implements OnModuleInit {
           where: { id: user.id },
           data: {
             failedLoginCount: lock ? 0 : failed,
-            lockedUntil: lock ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) : user.lockedUntil,
+            lockedUntil: lock
+              ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000)
+              : user.lockedUntil,
           },
         });
         await this.audit.log(tx, {
@@ -149,7 +154,8 @@ export class AuthService implements OnModuleInit {
     const parsed = parseRefreshToken(rawToken);
     if (!parsed) throw Errors.unauthorized('انتهت الجلسة. سجّل الدخول من جديد');
 
-    type Outcome = { ok: true; tokens: IssuedTokens; user: CurrentUserDto } | { ok: false; error: Error };
+    type Outcome =
+      { ok: true; tokens: IssuedTokens; user: CurrentUserDto } | { ok: false; error: Error };
 
     const outcome: Outcome = await this.db.tx(async (tx) => {
       const session = await tx.userSession.findUnique({ where: { id: parsed.sessionId } });
@@ -214,7 +220,10 @@ export class AuthService implements OnModuleInit {
       const session = await tx.userSession.findUnique({ where: { id: sessionId } });
       if (!session || session.revokedAt) return;
       // بدون رمز دخول صالح: يجب أن يطابق سر رمز التجديد حتى لا يُلغي أحد جلسة غيره
-      if (!authSessionId && !(parsed && hashesEqual(session.refreshTokenHash, sha256(parsed.secret)))) {
+      if (
+        !authSessionId &&
+        !(parsed && hashesEqual(session.refreshTokenHash, sha256(parsed.secret)))
+      ) {
         return;
       }
       await tx.userSession.update({
@@ -239,14 +248,21 @@ export class AuthService implements OnModuleInit {
       if (!ok) throw Errors.badRequest('كلمة المرور الحالية غير صحيحة');
       await tx.user.update({
         where: { id: user.id },
-        data: { passwordHash: await hashPassword(input.newPassword), passwordChangedAt: new Date() },
+        data: {
+          passwordHash: await hashPassword(input.newPassword),
+          passwordChangedAt: new Date(),
+        },
       });
       // إلغاء كل الجلسات الأخرى؛ الجلسة الحالية تبقى
       await tx.userSession.updateMany({
         where: { userId: user.id, revokedAt: null, id: { not: user.sessionId } },
         data: { revokedAt: new Date(), revokedReason: 'password_changed' },
       });
-      await this.audit.log(tx, { action: 'auth.password_changed', entityType: 'user', entityId: user.id });
+      await this.audit.log(tx, {
+        action: 'auth.password_changed',
+        entityType: 'user',
+        entityId: user.id,
+      });
     });
   }
 
@@ -277,7 +293,12 @@ export class AuthService implements OnModuleInit {
           },
         }),
       ]);
-      if (!session || session.revokedAt || session.expiresAt <= new Date() || session.userId !== p.sub) {
+      if (
+        !session ||
+        session.revokedAt ||
+        session.expiresAt <= new Date() ||
+        session.userId !== p.sub
+      ) {
         return null;
       }
       if (!tenant || !user || !user.isActive) return null;

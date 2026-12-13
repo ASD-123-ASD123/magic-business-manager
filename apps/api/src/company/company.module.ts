@@ -26,7 +26,13 @@ export class CompanyService {
       const id = requireTenantId();
       const before = await tx.tenant.findUniqueOrThrow({ where: { id } });
       const after = await tx.tenant.update({ where: { id }, data: input });
-      await this.audit.log(tx, { action: 'company.update', entityType: 'tenant', entityId: id, before, after });
+      await this.audit.log(tx, {
+        action: 'company.update',
+        entityType: 'tenant',
+        entityId: id,
+        before,
+        after,
+      });
       return after;
     });
   }

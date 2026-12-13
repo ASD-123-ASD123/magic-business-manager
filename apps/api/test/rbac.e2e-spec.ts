@@ -13,11 +13,21 @@ describe('Permissions (RBAC)', () => {
   let admin: ReturnType<typeof as>;
 
   async function userWith(username: string, permissions: string[]) {
-    const role = await admin.post('/api/roles', { name: `role-${username}`, permissions }).expect(201);
-    await admin
-      .post('/api/users', { username, fullName: username, password: PASSWORD, roleIds: [role.body.id] })
+    const role = await admin
+      .post('/api/roles', { name: `role-${username}`, permissions })
       .expect(201);
-    return { client: as(app, (await login(app, T.code, username)).token), roleId: role.body.id as string };
+    await admin
+      .post('/api/users', {
+        username,
+        fullName: username,
+        password: PASSWORD,
+        roleIds: [role.body.id],
+      })
+      .expect(201);
+    return {
+      client: as(app, (await login(app, T.code, username)).token),
+      roleId: role.body.id as string,
+    };
   }
 
   beforeAll(async () => {
@@ -49,7 +59,9 @@ describe('Permissions (RBAC)', () => {
         const rule = reflector.getAllAndOverride(ACCESS_KEY, [handler, metatype]);
         if (!rule) {
           const path = Reflect.getMetadata(PATH_METADATA, handler);
-          undeclared.push(`${RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler)]} ${metatype.name}.${name} (${path})`);
+          undeclared.push(
+            `${RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler)]} ${metatype.name}.${name} (${path})`,
+          );
         }
       }
     }
@@ -60,7 +72,13 @@ describe('Permissions (RBAC)', () => {
   it('a user without permissions gets 403 on protected routes', async () => {
     const { client } = await userWith('noperm', []);
     await client.get('/api/auth/me').expect(200);
-    for (const url of ['/api/users', '/api/roles', '/api/branches', '/api/company', '/api/audit-logs']) {
+    for (const url of [
+      '/api/users',
+      '/api/roles',
+      '/api/branches',
+      '/api/company',
+      '/api/audit-logs',
+    ]) {
       const r = await client.get(url);
       expect([url, r.status]).toEqual([url, 403]);
     }
@@ -71,7 +89,9 @@ describe('Permissions (RBAC)', () => {
     const { client } = await userWith('viewer', ['users.view', 'branches.view']);
     await client.get('/api/users').expect(200);
     await client.get('/api/branches').expect(200);
-    await client.post('/api/users', { username: 'x1', fullName: 'x', password: PASSWORD }).expect(403);
+    await client
+      .post('/api/users', { username: 'x1', fullName: 'x', password: PASSWORD })
+      .expect(403);
     await client.post('/api/branches', { code: 'X', name: 'x' }).expect(403);
   });
 
@@ -83,14 +103,25 @@ describe('Permissions (RBAC)', () => {
   });
 
   it('prevents privilege escalation', async () => {
-    const { client } = await userWith('manager', ['users.view', 'users.create', 'users.update', 'roles.view', 'roles.manage']);
+    const { client } = await userWith('manager', [
+      'users.view',
+      'users.create',
+      'users.update',
+      'roles.view',
+      'roles.manage',
+    ]);
     const me = (await client.get('/api/auth/me').expect(200)).body;
     const ownerRoleId = T.ownerRole.id;
 
     // لا يمنح نفسه أو غيره دور المالك
     await client.patch(`/api/users/${me.id}`, { roleIds: [ownerRoleId] }).expect(403);
     await client
-      .post('/api/users', { username: 'evil', fullName: 'evil', password: PASSWORD, roleIds: [ownerRoleId] })
+      .post('/api/users', {
+        username: 'evil',
+        fullName: 'evil',
+        password: PASSWORD,
+        roleIds: [ownerRoleId],
+      })
       .expect(403);
     // لا ينشئ دورًا بصلاحيات لا يملكها
     await client.post('/api/roles', { name: 'super', permissions: ['audit.view'] }).expect(403);

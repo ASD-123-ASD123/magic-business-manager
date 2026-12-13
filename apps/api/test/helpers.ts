@@ -45,12 +45,20 @@ export async function makeTenant(owner: PrismaClient, prefix = 't') {
   return { ...r, code };
 }
 
-export async function login(app: INestApplication, tenantCode: string, username: string, password = PASSWORD) {
+export async function login(
+  app: INestApplication,
+  tenantCode: string,
+  username: string,
+  password = PASSWORD,
+) {
   const res = await request(app.getHttpServer())
     .post('/api/auth/login')
     .send({ tenantCode, username, password });
-  if (res.status !== 200) throw new Error(`login failed ${res.status}: ${JSON.stringify(res.body)}`);
-  const cookie = ([] as string[]).concat(res.headers['set-cookie'] ?? []).find((c) => c.startsWith('mbm_rt='));
+  if (res.status !== 200)
+    throw new Error(`login failed ${res.status}: ${JSON.stringify(res.body)}`);
+  const cookie = ([] as string[])
+    .concat(res.headers['set-cookie'] ?? [])
+    .find((c) => c.startsWith('mbm_rt='));
   return { token: res.body.accessToken as string, cookie: cookie!.split(';')[0]!, body: res.body };
 }
 

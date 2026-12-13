@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   PERMISSION_GROUPS,
   createRoleSchema,
@@ -7,7 +17,11 @@ import {
   type UpdateRoleInput,
 } from '@magic/shared';
 import { RolesService } from './roles.service';
-import { CurrentUser, RequirePermissions, type AuthUser } from '../common/decorators/access.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  type AuthUser,
+} from '../common/decorators/access.decorators';
 import { ZodPipe } from '../common/pipes/zod.pipe';
 
 @Controller('roles')
@@ -35,7 +49,10 @@ export class RolesController {
 
   @RequirePermissions('roles.manage')
   @Post()
-  create(@CurrentUser() actor: AuthUser, @Body(new ZodPipe(createRoleSchema)) body: CreateRoleInput) {
+  create(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodPipe(createRoleSchema)) body: CreateRoleInput,
+  ) {
     return this.roles.create(actor, body);
   }
 

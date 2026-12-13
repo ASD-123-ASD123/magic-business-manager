@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Injectable, Module, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Injectable,
+  Module,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   branchSchema,
   updateBranchSchema,
@@ -8,7 +18,11 @@ import {
 import { DatabaseService } from '../database/database.service';
 import { AuditService } from '../audit/audit.service';
 import { Errors } from '../common/errors';
-import { CurrentUser, RequirePermissions, type AuthUser } from '../common/decorators/access.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  type AuthUser,
+} from '../common/decorators/access.decorators';
 import { ZodPipe } from '../common/pipes/zod.pipe';
 
 @Injectable()
@@ -37,7 +51,12 @@ export class BranchesService {
       });
       if (dup) throw Errors.conflict('كود الفرع مستخدم من قبل');
       const b = await tx.branch.create({ data: { ...input, tenantId: actor.tenantId } });
-      await this.audit.log(tx, { action: 'branches.create', entityType: 'branch', entityId: b.id, after: b });
+      await this.audit.log(tx, {
+        action: 'branches.create',
+        entityType: 'branch',
+        entityId: b.id,
+        after: b,
+      });
       return b;
     });
   }
@@ -53,7 +72,13 @@ export class BranchesService {
         if (dup) throw Errors.conflict('كود الفرع مستخدم من قبل');
       }
       const after = await tx.branch.update({ where: { id }, data: input });
-      await this.audit.log(tx, { action: 'branches.update', entityType: 'branch', entityId: id, before, after });
+      await this.audit.log(tx, {
+        action: 'branches.update',
+        entityType: 'branch',
+        entityId: id,
+        before,
+        after,
+      });
       return after;
     });
   }

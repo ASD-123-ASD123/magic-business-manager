@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, test & build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: magic_owner
+          POSTGRES_PASSWORD: magic_owner_ci
+          POSTGRES_DB: magic_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U magic_owner -d magic_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://magic_app:magic_app_ci@localhost:5432/magic_test?schema=public
+      TEST_MIGRATION_DATABASE_URL: postgresql://magic_owner:magic_owner_ci@localhost:5432/magic_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create least-privilege app role (same as docker/postgres init script)
+        run: |
+          PGPASSWORD=magic_owner_ci psql -h localhost -U magic_owner -d magic_test -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE magic_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD 'magic_app_ci'"
+      - run: pnpm --filter @magic/shared build
+      - run: pnpm --filter @magic/api prisma:generate
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/api/Dockerfile -t magic-api:ci .
+      - run: docker build -f apps/web/Dockerfile -t magic-web:ci .

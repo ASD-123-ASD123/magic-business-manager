@@ -23,7 +23,10 @@ export const tenantCodeSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/, 'كود الشركة: حروف إنجليزية صغيرة وأرقام وشرطة (3-40)');
+  .regex(
+    /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/,
+    'كود الشركة: حروف إنجليزية صغيرة وأرقام وشرطة (3-40)',
+  );
 
 export const usernameSchema = z
   .string()
@@ -126,7 +129,11 @@ export const updateCompanySchema = z.object({
   commercialRegister: optionalText(50),
   etaActivityCode: optionalText(10),
   phone: optionalText(30),
-  email: z.email('بريد غير صالح').optional().nullable().or(z.literal('').transform(() => null)),
+  email: z
+    .email('بريد غير صالح')
+    .optional()
+    .nullable()
+    .or(z.literal('').transform(() => null)),
   address: optionalText(300),
   defaultCurrency: z.enum(SUPPORTED_CURRENCIES).optional(),
   locale: z.enum(SUPPORTED_LOCALES).optional(),

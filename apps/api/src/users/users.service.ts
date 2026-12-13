@@ -105,7 +105,12 @@ export class UsersService {
         select: userSelect,
       });
       const dto = toDto(user);
-      await this.audit.log(tx, { action: 'users.create', entityType: 'user', entityId: user.id, after: dto });
+      await this.audit.log(tx, {
+        action: 'users.create',
+        entityType: 'user',
+        entityId: user.id,
+        after: dto,
+      });
       return dto;
     });
   }
@@ -117,7 +122,8 @@ export class UsersService {
       const before = toDto(current);
 
       // لا يعدّل حساب المالك إلا مالك
-      if (before.isOwner && !actor.isOwner) throw Errors.forbidden('تعديل حساب المالك متاح للمالك فقط');
+      if (before.isOwner && !actor.isOwner)
+        throw Errors.forbidden('تعديل حساب المالك متاح للمالك فقط');
       if (input.isActive === false && id === actor.id) {
         throw Errors.badRequest('لا يمكنك تعطيل حسابك');
       }
@@ -149,7 +155,11 @@ export class UsersService {
       if (input.branchIds) {
         await tx.userBranch.deleteMany({ where: { userId: id } });
         await tx.userBranch.createMany({
-          data: input.branchIds.map((branchId) => ({ tenantId: actor.tenantId, userId: id, branchId })),
+          data: input.branchIds.map((branchId) => ({
+            tenantId: actor.tenantId,
+            userId: id,
+            branchId,
+          })),
         });
       }
 
@@ -157,7 +167,13 @@ export class UsersService {
       if (input.isActive === false) await this.revokeSessions(tx, id, 'user_deactivated');
 
       const after = toDto(await tx.user.findUniqueOrThrow({ where: { id }, select: userSelect }));
-      await this.audit.log(tx, { action: 'users.update', entityType: 'user', entityId: id, before, after });
+      await this.audit.log(tx, {
+        action: 'users.update',
+        entityType: 'user',
+        entityId: id,
+        before,
+        after,
+      });
       return after;
     });
   }
@@ -179,7 +195,11 @@ export class UsersService {
         },
       });
       await this.revokeSessions(tx, id, 'password_reset');
-      await this.audit.log(tx, { action: 'users.reset_password', entityType: 'user', entityId: id });
+      await this.audit.log(tx, {
+        action: 'users.reset_password',
+        entityType: 'user',
+        entityId: id,
+      });
     });
   }
 
@@ -193,14 +213,19 @@ export class UsersService {
   private async assertCanAssignRoles(tx: Tx, actor: AuthUser, added: string[], removed: string[]) {
     const ids = [...new Set([...added, ...removed])];
     if (ids.length === 0) return;
-    const roles = await tx.role.findMany({ where: { id: { in: ids } }, include: { permissions: true } });
+    const roles = await tx.role.findMany({
+      where: { id: { in: ids } },
+      include: { permissions: true },
+    });
     if (roles.length !== ids.length) throw Errors.badRequest('دور غير موجود');
     if (actor.isOwner) return;
     for (const role of roles) {
       if (role.isSystem) throw Errors.forbidden('منح أو سحب دور المالك متاح للمالك فقط');
       const missing = role.permissions.filter((p) => !actor.permissions.has(p.permission as never));
       if (missing.length) {
-        throw Errors.forbidden(`لا يمكنك منح أو سحب الدور «${role.name}» لأنه يحتوي صلاحيات لا تملكها`);
+        throw Errors.forbidden(
+          `لا يمكنك منح أو سحب الدور «${role.name}» لأنه يحتوي صلاحيات لا تملكها`,
+        );
       }
     }
   }

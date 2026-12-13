@@ -1,4 +1,10 @@
-import { formatRefreshToken, hashesEqual, newRefreshSecret, parseRefreshToken, sha256 } from './tokens';
+import {
+  formatRefreshToken,
+  hashesEqual,
+  newRefreshSecret,
+  parseRefreshToken,
+  sha256,
+} from './tokens';
 
 describe('refresh tokens', () => {
   const tid = '01a26cce-4ea5-76f1-ab07-e88c4f7d5ddc';
@@ -14,7 +20,14 @@ describe('refresh tokens', () => {
   });
 
   it('rejects malformed tokens', () => {
-    for (const bad of [undefined, '', 'a.b.c', `${tid}.${sid}`, `${tid}.${sid}.short`, `x${tid}.${sid}.${'a'.repeat(43)}`]) {
+    for (const bad of [
+      undefined,
+      '',
+      'a.b.c',
+      `${tid}.${sid}`,
+      `${tid}.${sid}.short`,
+      `x${tid}.${sid}.${'a'.repeat(43)}`,
+    ]) {
       expect(parseRefreshToken(bad)).toBeNull();
     }
   });

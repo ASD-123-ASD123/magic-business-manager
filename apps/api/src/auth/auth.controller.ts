@@ -21,7 +21,8 @@ import { ZodPipe } from '../common/pipes/zod.pipe';
 import { APP_ENV, type AppEnv } from '../config/env';
 
 /** حد محاولات الدخول لكل IP في الدقيقة (مرتفع في الاختبارات فقط). */
-const authLimit = (production: number) => () => (process.env.NODE_ENV === 'test' ? 10_000 : production);
+const authLimit = (production: number) => () =>
+  process.env.NODE_ENV === 'test' ? 10_000 : production;
 
 @Controller('auth')
 export class AuthController {
@@ -48,7 +49,10 @@ export class AuthController {
   @Throttle({ default: { limit: authLimit(30), ttl: 60_000 } })
   @Post('refresh')
   @HttpCode(200)
-  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<LoginResponseDto> {
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LoginResponseDto> {
     try {
       const { tokens, user } = await this.auth.refresh(this.cookie(req), this.meta(req));
       this.setRefreshCookie(res, tokens);

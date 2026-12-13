@@ -13,7 +13,8 @@ export class AppError extends HttpException {
 }
 
 export const Errors = {
-  notFound: (what = 'السجل') => new AppError(HttpStatus.NOT_FOUND, 'NOT_FOUND', `${what} غير موجود`),
+  notFound: (what = 'السجل') =>
+    new AppError(HttpStatus.NOT_FOUND, 'NOT_FOUND', `${what} غير موجود`),
   unauthorized: (message = 'يجب تسجيل الدخول') =>
     new AppError(HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED', message),
   invalidCredentials: () =>

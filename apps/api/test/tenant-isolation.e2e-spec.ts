@@ -51,24 +51,35 @@ describe('Tenant isolation (API)', () => {
   it("cannot update, deactivate or reset password of another tenant's user", async () => {
     await a.patch(`/api/users/${B.owner.id}`, { fullName: 'hacked' }).expect(404);
     await a.patch(`/api/users/${B.owner.id}`, { isActive: false }).expect(404);
-    await a.post(`/api/users/${B.owner.id}/reset-password`, { newPassword: 'Hacked1234' }).expect(404);
+    await a
+      .post(`/api/users/${B.owner.id}/reset-password`, { newPassword: 'Hacked1234' })
+      .expect(404);
     const fresh = await owner.user.findUniqueOrThrow({ where: { id: B.owner.id } });
     expect(fresh.fullName).toBe('المالك');
     expect(fresh.isActive).toBe(true);
   });
 
   it("cannot update or delete another tenant's roles and branches", async () => {
-    const roleB = await b.post('/api/roles', { name: 'محاسب', permissions: ['users.view'] }).expect(201);
+    const roleB = await b
+      .post('/api/roles', { name: 'محاسب', permissions: ['users.view'] })
+      .expect(201);
     await a.patch(`/api/roles/${roleB.body.id}`, { name: 'x' }).expect(404);
     await a.delete(`/api/roles/${roleB.body.id}`).expect(404);
     await a.patch(`/api/branches/${B.mainBranch.id}`, { name: 'x' }).expect(404);
-    expect((await owner.role.findUniqueOrThrow({ where: { id: roleB.body.id } })).name).toBe('محاسب');
+    expect((await owner.role.findUniqueOrThrow({ where: { id: roleB.body.id } })).name).toBe(
+      'محاسب',
+    );
   });
 
   it("cannot assign another tenant's role or branch to own user", async () => {
     const roleB = await b.post('/api/roles', { name: 'دور ب', permissions: [] }).expect(201);
     await a
-      .post('/api/users', { username: 'u1', fullName: 'u1', password: 'Passw0rd123', roleIds: [roleB.body.id] })
+      .post('/api/users', {
+        username: 'u1',
+        fullName: 'u1',
+        password: 'Passw0rd123',
+        roleIds: [roleB.body.id],
+      })
       .expect(400);
     await a
       .post('/api/users', {
@@ -92,14 +103,20 @@ describe('Tenant isolation (API)', () => {
   it('allows the same codes/usernames in different tenants', async () => {
     await a.post('/api/branches', { code: 'SAME', name: 'فرع' }).expect(201);
     await b.post('/api/branches', { code: 'SAME', name: 'فرع' }).expect(201);
-    await a.post('/api/users', { username: 'cashier', fullName: 'كاشير', password: 'Passw0rd123' }).expect(201);
-    await b.post('/api/users', { username: 'cashier', fullName: 'كاشير', password: 'Passw0rd123' }).expect(201);
+    await a
+      .post('/api/users', { username: 'cashier', fullName: 'كاشير', password: 'Passw0rd123' })
+      .expect(201);
+    await b
+      .post('/api/users', { username: 'cashier', fullName: 'كاشير', password: 'Passw0rd123' })
+      .expect(201);
   });
 
   it('company settings are scoped to the current tenant only', async () => {
     const res = await a.patch('/api/company', { name: 'اسم جديد A' }).expect(200);
     expect(res.body.id).toBe(A.tenant.id);
-    expect((await owner.tenant.findUniqueOrThrow({ where: { id: B.tenant.id } })).name).not.toBe('اسم جديد A');
+    expect((await owner.tenant.findUniqueOrThrow({ where: { id: B.tenant.id } })).name).not.toBe(
+      'اسم جديد A',
+    );
     expect((await b.get('/api/company').expect(200)).body.id).toBe(B.tenant.id);
   });
 

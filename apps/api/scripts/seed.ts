@@ -23,7 +23,13 @@ async function main() {
       ownerPassword: 'Magic12345',
     });
     await prisma.branch.create({
-      data: { tenantId: tenant.id, code: 'BR2', name: 'فرع مدينة نصر', governorate: 'القاهرة', city: 'مدينة نصر' },
+      data: {
+        tenantId: tenant.id,
+        code: 'BR2',
+        name: 'فرع مدينة نصر',
+        governorate: 'القاهرة',
+        city: 'مدينة نصر',
+      },
     });
     await prisma.role.create({
       data: {

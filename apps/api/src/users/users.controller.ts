@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   createUserSchema,
   paginationSchema,
@@ -10,7 +20,11 @@ import {
   type UpdateUserInput,
 } from '@magic/shared';
 import { UsersService } from './users.service';
-import { CurrentUser, RequirePermissions, type AuthUser } from '../common/decorators/access.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  type AuthUser,
+} from '../common/decorators/access.decorators';
 import { ZodPipe } from '../common/pipes/zod.pipe';
 
 @Controller('users')
@@ -31,7 +45,10 @@ export class UsersController {
 
   @RequirePermissions('users.create')
   @Post()
-  create(@CurrentUser() actor: AuthUser, @Body(new ZodPipe(createUserSchema)) body: CreateUserInput) {
+  create(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodPipe(createUserSchema)) body: CreateUserInput,
+  ) {
     return this.users.create(actor, body);
   }
 

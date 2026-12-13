@@ -27,7 +27,11 @@ describe('Authentication', () => {
       .send({ tenantCode: T.code.toUpperCase(), username: 'OWNER', password: PASSWORD })
       .expect(200);
     expect(res.body.accessToken).toBeTruthy();
-    expect(res.body.user).toMatchObject({ username: 'owner', isOwner: true, tenant: { code: T.code } });
+    expect(res.body.user).toMatchObject({
+      username: 'owner',
+      isOwner: true,
+      tenant: { code: T.code },
+    });
     expect(res.body.user).not.toHaveProperty('passwordHash');
     const cookie = String(res.headers['set-cookie']);
     expect(cookie).toMatch(/mbm_rt=/);
@@ -38,13 +42,23 @@ describe('Authentication', () => {
 
   it('returns the same generic error for unknown tenant, unknown user and wrong password', async () => {
     const bodies = await Promise.all([
-      http().post('/api/auth/login').send({ tenantCode: 'no-such-co', username: 'owner', password: PASSWORD }),
-      http().post('/api/auth/login').send({ tenantCode: T.code, username: 'nobody', password: PASSWORD }),
-      http().post('/api/auth/login').send({ tenantCode: T.code, username: 'owner', password: 'Wrong1234' }),
+      http()
+        .post('/api/auth/login')
+        .send({ tenantCode: 'no-such-co', username: 'owner', password: PASSWORD }),
+      http()
+        .post('/api/auth/login')
+        .send({ tenantCode: T.code, username: 'nobody', password: PASSWORD }),
+      http()
+        .post('/api/auth/login')
+        .send({ tenantCode: T.code, username: 'owner', password: 'Wrong1234' }),
     ]);
     for (const r of bodies) {
       expect(r.status).toBe(401);
-      expect(r.body).toEqual({ statusCode: 401, code: 'INVALID_CREDENTIALS', message: 'بيانات الدخول غير صحيحة' });
+      expect(r.body).toEqual({
+        statusCode: 401,
+        code: 'INVALID_CREDENTIALS',
+        message: 'بيانات الدخول غير صحيحة',
+      });
     }
   });
 
@@ -85,14 +99,19 @@ describe('Authentication', () => {
   it(`locks the account after ${MAX_FAILED_LOGINS} failed attempts`, async () => {
     const t = await makeTenant(owner, 'lock');
     for (let i = 0; i < MAX_FAILED_LOGINS; i++) {
-      await http().post('/api/auth/login').send({ tenantCode: t.code, username: 'owner', password: 'Wrong1234' }).expect(401);
+      await http()
+        .post('/api/auth/login')
+        .send({ tenantCode: t.code, username: 'owner', password: 'Wrong1234' })
+        .expect(401);
     }
     const locked = await http()
       .post('/api/auth/login')
       .send({ tenantCode: t.code, username: 'owner', password: PASSWORD })
       .expect(423);
     expect(locked.body.code).toBe('ACCOUNT_LOCKED');
-    const logs = await owner.auditLog.findMany({ where: { tenantId: t.tenant.id, action: 'auth.account_locked' } });
+    const logs = await owner.auditLog.findMany({
+      where: { tenantId: t.tenant.id, action: 'auth.account_locked' },
+    });
     expect(logs).toHaveLength(1);
   });
 
@@ -102,13 +121,18 @@ describe('Authentication', () => {
     await owner.tenant.update({ where: { id: t.tenant.id }, data: { status: 'SUSPENDED' } });
     const r = await as(app, token).get('/api/users').expect(403);
     expect(r.body.code).toBe('TENANT_SUSPENDED');
-    await http().post('/api/auth/login').send({ tenantCode: t.code, username: 'owner', password: PASSWORD }).expect(403);
+    await http()
+      .post('/api/auth/login')
+      .send({ tenantCode: t.code, username: 'owner', password: PASSWORD })
+      .expect(403);
   });
 
   it('deactivating a user kills their sessions; password change revokes other sessions', async () => {
     const t = await makeTenant(owner, 'deact');
     const admin = as(app, (await login(app, t.code, 'owner')).token);
-    await admin.post('/api/users', { username: 'staff', fullName: 'موظف', password: PASSWORD }).expect(201);
+    await admin
+      .post('/api/users', { username: 'staff', fullName: 'موظف', password: PASSWORD })
+      .expect(201);
     const staff = await login(app, t.code, 'staff');
     const staffId = staff.body.user.id;
     await admin.patch(`/api/users/${staffId}`, { isActive: false }).expect(200);

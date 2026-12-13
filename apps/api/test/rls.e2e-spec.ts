@@ -37,7 +37,12 @@ describe('Row-Level Security (database)', () => {
 
   it('every table except tenants/_prisma_migrations has forced RLS with tenant_isolation policy', async () => {
     const tables = await owner.$queryRaw<
-      { relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean; has_policy: boolean }[]
+      {
+        relname: string;
+        relrowsecurity: boolean;
+        relforcerowsecurity: boolean;
+        has_policy: boolean;
+      }[]
     >`
       SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
              EXISTS (SELECT 1 FROM pg_policies p WHERE p.tablename = c.relname AND p.policyname = 'tenant_isolation') AS has_policy
@@ -45,7 +50,12 @@ describe('Row-Level Security (database)', () => {
       WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT IN ('_prisma_migrations', 'tenants')`;
     expect(tables.length).toBeGreaterThan(0);
     for (const t of tables) {
-      expect({ table: t.relname, rls: t.relrowsecurity, force: t.relforcerowsecurity, policy: t.has_policy }).toEqual({
+      expect({
+        table: t.relname,
+        rls: t.relrowsecurity,
+        force: t.relforcerowsecurity,
+        policy: t.has_policy,
+      }).toEqual({
         table: t.relname,
         rls: true,
         force: true,
@@ -90,7 +100,10 @@ describe('Row-Level Security (database)', () => {
 
   it("cannot update or delete another tenant's rows (affects 0 rows)", async () => {
     await asTenant(A.tenant.id, async (tx) => {
-      const r = await tx.user.updateMany({ where: { id: B.owner.id }, data: { fullName: 'hacked' } });
+      const r = await tx.user.updateMany({
+        where: { id: B.owner.id },
+        data: { fullName: 'hacked' },
+      });
       expect(r.count).toBe(0);
       const d = await tx.userRole.deleteMany({ where: { userId: B.owner.id } });
       expect(d.count).toBe(0);
@@ -100,7 +113,9 @@ describe('Row-Level Security (database)', () => {
   it('composite foreign keys block cross-tenant references even though FK checks bypass RLS', async () => {
     await expect(
       asTenant(A.tenant.id, (tx) =>
-        tx.userRole.create({ data: { tenantId: A.tenant.id, userId: A.owner.id, roleId: B.ownerRole.id } }),
+        tx.userRole.create({
+          data: { tenantId: A.tenant.id, userId: A.owner.id, roleId: B.ownerRole.id },
+        }),
       ),
     ).rejects.toThrow();
   });
@@ -122,13 +137,18 @@ describe('Row-Level Security (database)', () => {
       asTenant(A.tenant.id, (tx) => tx.user.deleteMany({ where: { id: A.owner.id } })),
     ).rejects.toThrow(/permission denied/i);
     await expect(
-      asTenant(A.tenant.id, (tx) => tx.tenant.update({ where: { id: A.tenant.id }, data: { status: 'ACTIVE' } })),
+      asTenant(A.tenant.id, (tx) =>
+        tx.tenant.update({ where: { id: A.tenant.id }, data: { status: 'ACTIVE' } }),
+      ),
     ).rejects.toThrow(/permission denied/i);
   });
 
   it("cannot update another tenant's company row", async () => {
     await asTenant(A.tenant.id, async (tx) => {
-      const r = await tx.tenant.updateMany({ where: { id: B.tenant.id }, data: { name: 'hacked' } });
+      const r = await tx.tenant.updateMany({
+        where: { id: B.tenant.id },
+        data: { name: 'hacked' },
+      });
       expect(r.count).toBe(0);
     });
   });
